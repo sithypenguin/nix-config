@@ -38,9 +38,8 @@
       (lib.mkIf (config.mySystem.environment == "plasma6") {
         services.desktopManager.plasma6.enable = true;
       })
-      (lib.mkIf (config.mySystem.environment == "hyprland") {
-        services.desktopManager.plasma6.enable = false;
-      })
+      # No plasma6 branch: services.desktopManager.plasma6.enable already
+      # defaults to false, so asserting it here restated the default.
     ]
   );
 }

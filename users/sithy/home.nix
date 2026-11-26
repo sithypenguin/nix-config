@@ -3,8 +3,6 @@
 # All feature selection is now policy-modular: profiles set mySystem options, this file imports based on those options
 {
   lib,
-  pkgs,
-  pkgs-unstable,
   mySystem,
   ...
 }:

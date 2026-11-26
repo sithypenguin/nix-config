@@ -1,9 +1,4 @@
-{
-  config,
-  pkgs,
-  lib,
-  ...
-}:
+{ config, lib, ... }:
 
 {
   # Hyprland binary cache, so Hyprland and its deps come prebuilt instead of

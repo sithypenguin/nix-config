@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, lib, ... }:
 
 {
   config = lib.mkIf (config.mySystem.hardware.gpu == "nvidia") {
