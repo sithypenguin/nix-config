@@ -21,7 +21,6 @@
 
     gaming.steam = lib.mkDefault true;
 
-    development.godot = lib.mkDefault true;
     development.nixLd = lib.mkDefault true;
 
     packages.network.wireless = lib.mkDefault true;

@@ -68,7 +68,6 @@
     };
 
     development = {
-      godot = mkEnableOption "Godot from unstable nixpkgs";
       nixLd = mkEnableOption "nix-ld dynamic linker shim for unpatched binaries";
     };
 

@@ -1,11 +1,10 @@
+# Inclusion is gated in users/<user>/home.nix by
+# mySystem.packages.development.godot, so this module installs unconditionally
+# rather than re-reading a second option for the same feature.
+{ pkgs-unstable, ... }:
+
 {
-  lib,
-  pkgs-unstable,
-  mySystem,
-  ...
-}:
-{
-  home.packages = lib.optionals mySystem.development.godot [
+  home.packages = [
     pkgs-unstable.godot
   ];
 }

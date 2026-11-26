@@ -1186,7 +1186,7 @@ silently acquire a display manager.
 |---|---|
 | `mySystem.gaming.steam` | `gaming/steam.nix` |
 | `mySystem.gaming.gamescope` | `gaming/gamescope.nix` |
-| `mySystem.development.godot` | `packages/development/godot.nix` |
+| `mySystem.packages.development.godot` | `packages/development/godot.nix` |
 | `mySystem.development.nixLd` | `nix-ld.nix` |
 | `mySystem.shell.zsh` | `zsh.nix` |
 | `mySystem.networking.tailscale` | `tailscale.nix` |
