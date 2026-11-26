@@ -17,6 +17,7 @@ let
       cliTools = import ../../modules/packages/base/cli-tools.nix;
       devTools = import ../../modules/packages/base/dev-tools.nix;
       hermesCli = import ../../modules/packages/base/hermes-cli.nix;
+      opencode = import ../../modules/packages/base/opencode.nix;
       # Fonts are system-wide; managed under modules/systemConfig/fonts.nix
     };
     network = {
@@ -50,6 +51,7 @@ let
     ++ (lib.optionals mySystem.packages.base.cliTools [ profiles.base.cliTools ])
     ++ (lib.optionals mySystem.packages.base.devTools [ profiles.base.devTools ])
     ++ (lib.optionals mySystem.packages.base.hermesCli [ profiles.base.hermesCli ])
+    ++ (lib.optionals mySystem.packages.base.opencode [ profiles.base.opencode ])
     ++ (lib.optionals mySystem.packages.network.base [ profiles.network.base ])
     ++ (lib.optionals mySystem.packages.network.wireless [ profiles.network.wireless ])
     ++ (lib.optionals mySystem.packages.network.bluetooth [ profiles.network.bluetooth ])
