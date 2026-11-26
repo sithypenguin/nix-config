@@ -307,6 +307,8 @@ than a silently wrong config.
 - [core.nix](modules/packages/base/core.nix) — git, bat, zellij, fastfetch, kitty, zsh, ripgrep, ghostty
 - [cli-tools.nix](modules/packages/base/cli-tools.nix) — ncdu, btop, bmon, duf, s-tui, vhs, superfile, GPU tooling
 - [dev-tools.nix](modules/packages/base/dev-tools.nix) — direnv, pkg-config, .NET SDK 10.0
+- [hermes-cli.nix](modules/packages/base/hermes-cli.nix) — Hermes Agent CLI, from the upstream flake input
+- [opencode.nix](modules/packages/base/opencode.nix) — OpenCode terminal AI coding agent, from unstable
 
 **modules/packages/network/**
 - [base.nix](modules/packages/network/base.nix) — dnsutils, nettools, tailscale
@@ -1199,7 +1201,7 @@ the account name.
 
 ### User packages
 
-`packages.base.{core,cliTools,devTools}`, `packages.network.{base,wireless,bluetooth}`,
+`packages.base.{core,cliTools,devTools,hermesCli,opencode}`, `packages.network.{base,wireless,bluetooth}`,
 `packages.gui.{base,multimedia,office,comms,design,tui,nomachine,podmanDesktop,hermesDesktop}`,
 `packages.gaming.steam`, `packages.development.godot` — mapped in
 `users/sithy/home.nix`.
