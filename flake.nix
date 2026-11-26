@@ -92,6 +92,9 @@
                 # Hermes desktop package, so modules/packages/gui/hermes-desktop.nix
                 # does not need to know the flake input's attribute path.
                 hermesDesktop = hermes-agent.packages.${system}.desktop;
+                # Hermes CLI package (same upstream commit as the gateway), so
+                # modules/packages/base/hermes-cli.nix stays attribute-agnostic.
+                hermesAgentCli = hermes-agent.packages.${system}.default;
               };
             })
 

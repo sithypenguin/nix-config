@@ -22,6 +22,7 @@
     packages.base.core = lib.mkDefault true;
     packages.base.cliTools = lib.mkDefault true;
     packages.base.devTools = lib.mkDefault true;
+    packages.base.hermesCli = lib.mkDefault true;
 
     packages.network.base = lib.mkDefault true;
   };

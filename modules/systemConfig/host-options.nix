@@ -120,6 +120,7 @@
         core = mkEnableOption "base core packages (git, kitty, zsh, bat)";
         cliTools = mkEnableOption "CLI utility packages (htop, ncdu, btop)";
         devTools = mkEnableOption "development tools (direnv, pkg-config, .NET SDK 10.0)";
+        hermesCli = mkEnableOption "Hermes Agent CLI (from the upstream flake)";
       };
 
       network = {
