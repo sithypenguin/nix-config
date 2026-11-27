@@ -46,6 +46,9 @@ Everything else in this README is detail hanging off those five points.
 | shell aliases, dotfile symlinks | `users/sithy/home.nix` |
 | a Hyprland config file | `dotfiles/hyprland/…` then rebuild |
 
+When a build fails rather than a file being in the wrong place, go to
+[`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
+
 ---
 
 ## Quick Start
@@ -72,6 +75,79 @@ nix-flake-switch   # sudo nixos-rebuild switch — activates and adds a generati
 They expand to an absolute flake path and `#$HOST`. `$HOST` is zsh's hostname
 variable; `$HOSTNAME` is a bash-ism and is empty in zsh, which would silently
 degrade the reference to a bare `.#`.
+
+### Rebuild command cheat sheet
+
+| Command | What it does | When |
+|---|---|---|
+| `nixos-rebuild dry-build --flake <flake>#<host>` | evaluates and plans, builds nothing into a profile | every change, before anything else — no sudo |
+| `sudo nixos-rebuild test --flake <path>#<host>` | builds and activates, adds no boot entry | iterating; a reboot reverts it |
+| `sudo nixos-rebuild switch --flake <path>#<host>` | builds, activates, adds a generation | once the change is right |
+| `sudo nixos-rebuild boot --flake <path>#<host>` | builds, sets as next boot, does not activate | kernel or driver changes |
+| `nix flake check --no-build` | evaluates every host and every check | before every commit |
+| `nix flake update` | bumps every input in `flake.lock` | maintenance, then rebuild |
+| `nix flake show` | lists the flake's outputs | finding a host attribute name |
+
+`test` and `switch` are distinguishable afterwards without trusting memory:
+
+```bash
+readlink -f /run/current-system
+readlink -f /nix/var/nix/profiles/system
+```
+
+Equal means the boot default moved (a `switch`); different means `test` only and
+a reboot reverts it.
+
+### Dotfile map
+
+Every entry below is a `home.file` binding in
+`modules/hyprland/hyprland-config.nix`. The right-hand path is a read-only
+symlink into the Nix store — edit the source, then rebuild.
+
+| Source | Symlinked to |
+|---|---|
+| `dotfiles/hyprland/hypr/hyprland.conf` | `~/.config/hypr/hyprland.conf` |
+| `dotfiles/hyprland/hypr/hyprpaper.conf` | `~/.config/hypr/hyprpaper.conf` |
+| `dotfiles/hyprland/hypr/hyprlock.conf` | `~/.config/hypr/hyprlock.conf` |
+| `dotfiles/hyprland/hypr/hypridle.conf` | `~/.config/hypr/hypridle.conf` |
+| `dotfiles/hyprland/waybar/config.json` | `~/.config/waybar/config.json` |
+| `dotfiles/hyprland/waybar/style.css` | `~/.config/waybar/style.css` |
+| `dotfiles/hyprland/wlogout/layout` | `~/.config/wlogout/layout` |
+| `dotfiles/hyprland/wlogout/style.css` | `~/.config/wlogout/style.css` |
+| `dotfiles/hyprland/mako/config` | `~/.config/mako/config` |
+| `dotfiles/hyprland/rofi/config.rasi` | `~/.config/rofi/config.rasi` |
+| `dotfiles/hyprland/kitty/kitty.conf` | `~/.config/kitty/kitty.conf` |
+| `assets/wlogout/` (recursive) | `~/.config/wlogout/icons` |
+| `assets/background-pictures/oled-solar-system.png` | `~/.config/hypr/wallpapers/oled-solar-system.png` |
+
+Adding a new one is two steps: put the file under `dotfiles/hyprland/<tool>/`,
+then add the binding and rebuild.
+
+```nix
+home.file.".config/newtool/config".source = ../../dotfiles/hyprland/newtool/config;
+```
+
+### What each option switches on
+
+| Option | Module | Effect |
+|---|---|---|
+| `mySystem.shell.zsh` | `systemConfig/zsh.nix` | zsh as the login shell, oh-my-zsh |
+| `mySystem.networking.networkmanager` | `systemConfig/networking.nix` | NetworkManager, gnome-keyring, KDE Connect |
+| `mySystem.networking.tailscale` | `systemConfig/tailscale.nix` | Tailscale daemon |
+| `mySystem.hardware.bluetooth` | `systemConfig/bluetooth.nix` | Bluetooth stack, powered on at boot |
+| `mySystem.hardware.gpu` | `systemConfig/{amd,nvidia,intel}.nix`, `ollama.nix` | vendor driver module and the matching Ollama build; `null` = modesetting only |
+| `mySystem.environment` | `systemConfig/{display,audio,hyprland}.nix`, `hyprland/cachix.nix`, `home.nix` | SDDM plus the named desktop; `null` = headless |
+| `mySystem.services.printing` | `systemConfig/sysConfig.nix` | CUPS, ipp-usb, avahi with its firewall ports |
+| `mySystem.services.openssh` | `systemConfig/openssh.nix` | sshd, key-only, no root login |
+| `mySystem.development.nixLd` | `systemConfig/nix-ld.nix` | dynamic linker shim for prebuilt binaries |
+| `mySystem.gaming.steam` | `gaming/steam.nix` | `programs.steam.enable` (32-bit runtime, drivers) |
+| `mySystem.gaming.gamescope` | `gaming/gamescope.nix` | nested gaming compositor |
+| `mySystem.services.podman.*` | `services/podman.nix` | Podman engine, rootless by default |
+| `mySystem.services.ollama.*` | `systemConfig/ollama.nix` | Ollama, GPU-matched package |
+
+`mySystem.environment` and `mySystem.hardware.gpu` are deliberately independent:
+a headless compute box can carry a discrete card without importing a graphical
+profile.
 
 ---
 
@@ -892,6 +968,11 @@ sudo nixos-rebuild switch --flake .#sithy-one
 ---
 
 ## Common Pitfalls & Debugging
+
+For a full error catalogue — `attribute 'X' missing`, infinite recursion,
+conflicting definitions, unfree packages, failed builders, rollback and
+generation recovery — see [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
+The section below covers the pitfalls specific to this repo's shape.
 
 ### "Everything broke when I edited systemConfig"
 
