@@ -32,7 +32,6 @@
     packages.gui.comms = lib.mkDefault true;
     packages.gui.design = lib.mkDefault true;
     packages.gui.tui = lib.mkDefault true;
-    packages.gui.hermesDesktop = lib.mkDefault true;
 
     packages.gaming.steam = lib.mkDefault true;
     packages.development.godot = lib.mkDefault true;

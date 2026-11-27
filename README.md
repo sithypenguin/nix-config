@@ -381,7 +381,7 @@ than a silently wrong config.
 
 **modules/packages/base/**
 - [core.nix](modules/packages/base/core.nix) — git, bat, zellij, fastfetch, kitty, zsh, ripgrep, ghostty
-- [cli-tools.nix](modules/packages/base/cli-tools.nix) — ncdu, btop, bmon, duf, s-tui, vhs, superfile, GPU tooling
+- [cli-tools.nix](modules/packages/base/cli-tools.nix) — ncdu, btop, bmon, duf, s-tui, vhs, superfile, tlrc, GPU tooling
 - [dev-tools.nix](modules/packages/base/dev-tools.nix) — direnv, pkg-config, .NET SDK 10.0
 - [hermes-cli.nix](modules/packages/base/hermes-cli.nix) — Hermes Agent CLI, from the upstream flake input
 - [opencode.nix](modules/packages/base/opencode.nix) — OpenCode terminal AI coding agent, from unstable
@@ -397,10 +397,9 @@ than a silently wrong config.
 - [office.nix](modules/packages/gui/office.nix) — libreoffice, obsidian, drawio
 - [comms.nix](modules/packages/gui/comms.nix) — discord, telegram, element, kdeconnect
 - [design.nix](modules/packages/gui/design.nix) — prusa-slicer, freecad
-- [tui.nix](modules/packages/gui/tui.nix) — spotatui
+- [tui.nix](modules/packages/gui/tui.nix) — spotatui, tg, iamb (unstable)
 - [nomachine.nix](modules/packages/gui/nomachine.nix) — pinned NoMachine client
 - [podman-desktop.nix](modules/packages/gui/podman-desktop.nix) — Podman Desktop
-- [hermes-desktop.nix](modules/packages/gui/hermes-desktop.nix) — Hermes Agent desktop client, from the upstream flake input
 
 **modules/packages/gaming/**
 - [steam.nix](modules/packages/gaming/steam.nix) — user-level Steam
@@ -1282,16 +1281,22 @@ the account name.
 ### User packages
 
 `packages.base.{core,cliTools,devTools,hermesCli,opencode}`, `packages.network.{base,wireless,bluetooth}`,
-`packages.gui.{base,multimedia,office,comms,design,tui,nomachine,podmanDesktop,hermesDesktop}`,
+`packages.gui.{base,multimedia,office,comms,design,tui,nomachine,podmanDesktop}`,
 `packages.gaming.steam`, `packages.development.godot` — mapped in
 `users/sithy/home.nix`.
 
-### Hermes Agent desktop client
+### Hermes Agent CLI
 
-`mySystem.packages.gui.hermesDesktop` installs the Electron desktop app from the
-`hermes-agent` flake input. The package ships its own `.desktop` entry and icon, so
-`home.packages` is enough — it appears in the launcher as **Hermes** and on `PATH` as
-`hermes-desktop`.
+`mySystem.packages.base.hermesCli` installs the Hermes Agent CLI from the
+`hermes-agent` flake input. It lands in the Home Manager profile, so `hermes` is
+already on `PATH` in a login, interactive or Plasma-launched shell — no
+`sessionPath` entry is needed. It ships `hermes`, `hermes-acp` and
+`hermes-agent`.
+
+This is the same upstream commit the gateway runs, so the CLI and the gateway
+cannot drift. The desktop (Electron) client is deliberately **not** installed:
+the CLI and TUI cover the same agent, and dropping the desktop half keeps a
+whole Electron runtime out of the closure.
 
 The input is deliberately **not** `inputs.nixpkgs.follows = "nixpkgs"`:
 
@@ -1307,8 +1312,8 @@ Following this repo's `nixos-26.05` nixpkgs breaks the build in two independent 
 `patchelf-0.15.2`'s patch set no longer applies. The pinned revision is the one in
 `hermes-agent`'s own `flake.lock`, so it is the combination upstream actually tests.
 
-To move the app to a different host, set the option in that host's profile or
-`default.nix`; to drop it, set it `false`.
+To drop the CLI on a host, set `mySystem.packages.base.hermesCli = false` in that
+host's profile or `default.nix`.
 
 ### Ollama Example
 
