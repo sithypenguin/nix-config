@@ -8,5 +8,7 @@
 {
   home.packages = with pkgs; [
     spotatui
+    pkgs-unstable.tg
+    pkgs-unstable.iamb
   ];
 }

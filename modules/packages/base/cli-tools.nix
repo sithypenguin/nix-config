@@ -22,5 +22,6 @@
     pciutils
     usbutils
     lm_sensors
+    tlrc
   ];
 }
