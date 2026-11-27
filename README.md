@@ -249,7 +249,7 @@ sudo nixos-rebuild switch --flake .#sithy-one
 |---|---|---|---|
 | `base.nix` | — | zsh, base/CLI/dev packages, network base | every host |
 | `graphical.nix` | `base.nix` | cursor, NetworkManager, gaming, godot, nix-ld, GUI/network packages | any host with a display |
-| `desktop.nix` | `graphical.nix` | `desktop.enable`, Plasma 6, Tailscale, printing, NoMachine, Podman Desktop | `sithy-top` |
+| `desktop.nix` | `graphical.nix` | Plasma 6, Tailscale, printing, NoMachine, Podman Desktop | `sithy-top` |
 | `laptop.nix` | `graphical.nix` | `laptop.enable`, Bluetooth, Hyprland, NoMachine off | `sithy-one` |
 | `server.nix` | `base.nix` | `environment = null`, SSH, NetworkManager, Podman rootless | any headless host |
 
@@ -1169,8 +1169,7 @@ All options are declared in `modules/systemConfig/host-options.nix`.
 | Option | Type | Read by |
 |---|---|---|
 | `mySystem.primaryUser` | str | `users/users.nix`, `services/podman.nix` default |
-| `mySystem.laptop.enable` | bool | `audio.nix`, `display.nix` |
-| `mySystem.desktop.enable` | bool | `tailscale.nix` |
+| `mySystem.laptop.enable` | bool | `display.nix` |
 | `mySystem.hardware.gpu` | `null` \| `"amd"` \| `"nvidia"` \| `"intel"` | `amd.nix`, `nvidia.nix`, `intel.nix`, `ollama.nix` |
 | `mySystem.hardware.nvidiaOpen` | bool (default true) | `nvidia.nix` |
 | `mySystem.hardware.bluetooth` | bool | `bluetooth.nix` |

@@ -23,10 +23,6 @@
       enable = mkEnableOption "laptop-specific system configuration";
     };
 
-    desktop = {
-      enable = mkEnableOption "desktop-specific system configuration";
-    };
-
     environment = mkOption {
       type = types.nullOr (
         types.enum [

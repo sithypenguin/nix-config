@@ -16,8 +16,6 @@
   imports = [ ./graphical.nix ];
 
   mySystem = {
-    desktop.enable = lib.mkDefault true;
-
     environment = lib.mkDefault "plasma6";
     networking.tailscale = lib.mkDefault true;
     services.printing = lib.mkDefault true;
