@@ -14,6 +14,7 @@
       kitty
       zsh
       ripgrep
+      neovim
     ]
     ++ [
       pkgs-unstable.ghostty
