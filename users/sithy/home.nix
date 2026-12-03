@@ -88,6 +88,7 @@ in
   home.homeDirectory = "/home/sithy";
 
   home.pointerCursor = lib.mkIf mySystem.cursor.enable {
+    enable = true;
     package = mySystem.cursor.package;
     name = mySystem.cursor.name;
     size = mySystem.cursor.size;
