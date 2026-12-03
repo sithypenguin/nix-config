@@ -932,7 +932,7 @@ risk of breaking list syntax.
 **Solution**:
 
 The flake already carries both channels:
-- `nixpkgs` — stable (26.05)
+- `nixpkgs` — stable (26.11)
 - `nixpkgs-unstable` — rolling
 
 **Option 1: one package from unstable**
@@ -1307,9 +1307,10 @@ hermes-agent = {
 };
 ```
 
-Following this repo's `nixos-26.05` nixpkgs breaks the build in two independent ways:
-`fetch-pnpm-deps` calls `pnpm.override`, which that nixpkgs' pnpm does not expose, and
-`patchelf-0.15.2`'s patch set no longer applies. The pinned revision is the one in
+Following this repo's `nixos-26.11` nixpkgs breaks the build: upstream's
+`patchelfFixed` override applies a six-hunk patch written against patchelf 0.19.2,
+and 26.11 still ships patchelf 0.15.2, where four of the six hunks fail and the
+build dies at `hermes-agent-pnpm-deps`. The pinned revision is the one in
 `hermes-agent`'s own `flake.lock`, so it is the combination upstream actually tests.
 
 To drop the CLI on a host, set `mySystem.packages.base.hermesCli = false` in that
