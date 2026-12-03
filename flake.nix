@@ -7,17 +7,20 @@
   # nixpkgs-unstable.url specifies the unstable branch of Nixpkgs for newer packages
   # home-manager.url specifies the Home Manager flake
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Pinned to the nixpkgs revision in hermes-agent's own flake.lock.
-    # Do NOT add `inputs.nixpkgs.follows = "nixpkgs"`: the upstream package
-    # needs pnpm >= 11 and a patchelf whose patch set still applies, and
-    # nixos-26.05 provides neither (pnpm.override missing; patchelf 0.15.2
-    # patch hunks fail). Following this repo's nixpkgs breaks the build.
+    # Do NOT add `inputs.nixpkgs.follows = "nixpkgs"`: upstream's
+    # `patchelfFixed` overrideAttrs applies a six-hunk patch to patchelf
+    # 0.19.2, and nixos-26.11 still ships patchelf 0.15.2, where four of the
+    # six hunks fail (`Hunk #1 FAILED at 543`, … `4 out of 6 hunks FAILED`).
+    # The build then dies at `hermes-agent-pnpm-deps`. pnpm is no longer the
+    # blocker — 26.11's pnpm exposes `override` — but patchelf alone is
+    # enough to break the build, so the pin stays.
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
       inputs.nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
