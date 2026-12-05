@@ -16,7 +16,7 @@
     # for the headset. Both options exist for every host; only this machine sets
     # them, so the laptop stays clean until it needs them.
     packages.gui.solaar = true;
-    packages.base.headsetcontrol = true;
+    packages.gui.headsetcontrol = true;
 
     # Podman is enabled for local container management via Podman Desktop.
     # services.podman.user defaults to mySystem.primaryUser, so it is not

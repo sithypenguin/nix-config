@@ -117,7 +117,6 @@
         devTools = mkEnableOption "development tools (direnv, pkg-config, .NET SDK 10.0)";
         hermesCli = mkEnableOption "Hermes Agent CLI (from the upstream flake)";
         opencode = mkEnableOption "OpenCode terminal AI coding agent (from unstable)";
-        headsetcontrol = mkEnableOption "headsetcontrol USB headset CLI (sidetone, battery, LED)";
       };
 
       network = {
@@ -136,6 +135,7 @@
         nomachine = mkEnableOption "NoMachine client package";
         podmanDesktop = mkEnableOption "Podman Desktop GUI client";
         solaar = mkEnableOption "Solaar Logitech receiver and device manager";
+        headsetcontrol = mkEnableOption "headsetcontrol USB headset CLI (sidetone, battery, LED)";
       };
 
       gaming = {

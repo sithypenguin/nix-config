@@ -18,10 +18,10 @@
 
 {
   config =
-    lib.mkIf (config.mySystem.packages.gui.solaar || config.mySystem.packages.base.headsetcontrol)
+    lib.mkIf (config.mySystem.packages.gui.solaar || config.mySystem.packages.gui.headsetcontrol)
       {
         services.udev.packages =
           lib.optionals config.mySystem.packages.gui.solaar [ pkgs.logitech-udev-rules ]
-          ++ lib.optionals config.mySystem.packages.base.headsetcontrol [ pkgs.headsetcontrol ];
+          ++ lib.optionals config.mySystem.packages.gui.headsetcontrol [ pkgs.headsetcontrol ];
       };
 }

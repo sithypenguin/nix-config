@@ -1208,9 +1208,9 @@ nix-config/
 │   │   └── podman.nix           # Rootless/rootful Podman
 │   │
 │   └── packages/                # Home Manager package categories
-│       ├── base/                # core, cli-tools, dev-tools, headsetcontrol
+│       ├── base/                # core, cli-tools, dev-tools
 │       ├── network/             # base, wireless, bluetooth
-│       ├── gui/                 # base, multimedia, office, comms, design, tui, solaar, …
+│       ├── gui/                 # base, multimedia, office, comms, design, tui, solaar, headsetcontrol, …
 │       ├── gaming/steam.nix
 │       └── development/godot.nix
 │
@@ -1281,8 +1281,8 @@ the account name.
 
 ### User packages
 
-`packages.base.{core,cliTools,devTools,hermesCli,opencode,headsetcontrol}`, `packages.network.{base,wireless,bluetooth}`,
-`packages.gui.{base,multimedia,office,comms,design,tui,nomachine,podmanDesktop,solaar}`,
+`packages.base.{core,cliTools,devTools,hermesCli,opencode}`, `packages.network.{base,wireless,bluetooth}`,
+`packages.gui.{base,multimedia,office,comms,design,tui,nomachine,podmanDesktop,solaar,headsetcontrol}`,
 `packages.gaming.steam`, `packages.development.godot` — mapped in
 `users/sithy/home.nix`.
 
