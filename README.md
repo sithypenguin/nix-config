@@ -1186,6 +1186,7 @@ nix-config/
 │   │   ├── amd.nix              # AMDGPU        (hardware.gpu = "amd")
 │   │   ├── nvidia.nix           # NVIDIA        (hardware.gpu = "nvidia")
 │   │   ├── intel.nix            # Intel iGPU    (hardware.gpu = "intel")
+│   │   ├── logitech.nix         # udev rules for Solaar + headsetcontrol
 │   │   ├── hyprland.nix         # Hyprland system module
 │   │   ├── nix-ld.nix           # Dynamic linker shim
 │   │   ├── ollama.nix           # Ollama service
@@ -1207,9 +1208,9 @@ nix-config/
 │   │   └── podman.nix           # Rootless/rootful Podman
 │   │
 │   └── packages/                # Home Manager package categories
-│       ├── base/                # core, cli-tools, dev-tools
+│       ├── base/                # core, cli-tools, dev-tools, headsetcontrol
 │       ├── network/             # base, wireless, bluetooth
-│       ├── gui/                 # base, multimedia, office, comms, design, tui, …
+│       ├── gui/                 # base, multimedia, office, comms, design, tui, solaar, …
 │       ├── gaming/steam.nix
 │       └── development/godot.nix
 │
@@ -1280,8 +1281,8 @@ the account name.
 
 ### User packages
 
-`packages.base.{core,cliTools,devTools,hermesCli,opencode}`, `packages.network.{base,wireless,bluetooth}`,
-`packages.gui.{base,multimedia,office,comms,design,tui,nomachine,podmanDesktop}`,
+`packages.base.{core,cliTools,devTools,hermesCli,opencode,headsetcontrol}`, `packages.network.{base,wireless,bluetooth}`,
+`packages.gui.{base,multimedia,office,comms,design,tui,nomachine,podmanDesktop,solaar}`,
 `packages.gaming.steam`, `packages.development.godot` — mapped in
 `users/sithy/home.nix`.
 
