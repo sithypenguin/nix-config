@@ -16,6 +16,7 @@ let
       devTools = import ../../modules/packages/base/dev-tools.nix;
       hermesCli = import ../../modules/packages/base/hermes-cli.nix;
       opencode = import ../../modules/packages/base/opencode.nix;
+      headsetcontrol = import ../../modules/packages/base/headsetcontrol.nix;
       # Fonts are system-wide; managed under modules/systemConfig/fonts.nix
     };
     network = {
@@ -32,6 +33,7 @@ let
       tui = import ../../modules/packages/gui/tui.nix;
       nomachine = import ../../modules/packages/gui/nomachine.nix;
       podmanDesktop = import ../../modules/packages/gui/podman-desktop.nix;
+      solaar = import ../../modules/packages/gui/solaar.nix;
     };
     gaming = {
       steam = import ../../modules/packages/gaming/steam.nix;
@@ -49,6 +51,7 @@ let
     ++ (lib.optionals mySystem.packages.base.devTools [ profiles.base.devTools ])
     ++ (lib.optionals mySystem.packages.base.hermesCli [ profiles.base.hermesCli ])
     ++ (lib.optionals mySystem.packages.base.opencode [ profiles.base.opencode ])
+    ++ (lib.optionals mySystem.packages.base.headsetcontrol [ profiles.base.headsetcontrol ])
     ++ (lib.optionals mySystem.packages.network.base [ profiles.network.base ])
     ++ (lib.optionals mySystem.packages.network.wireless [ profiles.network.wireless ])
     ++ (lib.optionals mySystem.packages.network.bluetooth [ profiles.network.bluetooth ])
@@ -60,6 +63,7 @@ let
     ++ (lib.optionals mySystem.packages.gui.tui [ profiles.gui.tui ])
     ++ (lib.optionals mySystem.packages.gui.nomachine [ profiles.gui.nomachine ])
     ++ (lib.optionals mySystem.packages.gui.podmanDesktop [ profiles.gui.podmanDesktop ])
+    ++ (lib.optionals mySystem.packages.gui.solaar [ profiles.gui.solaar ])
     ++ (lib.optionals mySystem.packages.gaming.steam [ profiles.gaming.steam ])
     ++ (lib.optionals mySystem.packages.development.godot [ profiles.development.godot ]);
 

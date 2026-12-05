@@ -9,6 +9,7 @@
     ./systemConfig/display.nix
     ./systemConfig/host-options.nix
     ./systemConfig/intel.nix
+    ./systemConfig/logitech.nix
     ./systemConfig/nix-ld.nix
     ./systemConfig/networking.nix
     ./systemConfig/nvidia.nix
