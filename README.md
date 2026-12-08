@@ -1324,6 +1324,8 @@ host's profile or `default.nix`.
 - forwards `mySystem.services.ollama.port`
 - picks `ollama-rocm` on AMD, `ollama-cuda` on NVIDIA, `ollama` otherwise
 - binds to `127.0.0.1` with the firewall closed
+- sets `OLLAMA_CONTEXT_LENGTH=32768` with flash attention and a `q8_0` KV cache,
+  leaving VRAM headroom for the compositor and for vision models' projectors
 
 Enable it on one host with a single line in that host's profile or `default.nix`:
 
