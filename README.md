@@ -325,8 +325,8 @@ sudo nixos-rebuild switch --flake .#sithy-one
 |---|---|---|---|
 | `base.nix` | — | zsh, base/CLI/dev packages, network base | every host |
 | `graphical.nix` | `base.nix` | cursor, NetworkManager, gaming, godot, nix-ld, GUI/network packages | any host with a display |
-| `desktop.nix` | `graphical.nix` | Plasma 6, Tailscale, printing, NoMachine, Podman Desktop | `sithy-top` |
-| `laptop.nix` | `graphical.nix` | `laptop.enable`, Bluetooth, Hyprland, NoMachine off | `sithy-one` |
+| `desktop.nix` | `graphical.nix` | Plasma 6, Tailscale, printing, RustDesk, Podman Desktop | `sithy-top` |
+| `laptop.nix` | `graphical.nix` | `laptop.enable`, Bluetooth, Hyprland, RustDesk off | `sithy-one` |
 | `server.nix` | `base.nix` | `environment = null`, SSH, NetworkManager, Podman rootless | any headless host |
 
 GPU vendor is not part of any profile. It is `mySystem.hardware.gpu`, set per host, so
@@ -398,7 +398,7 @@ than a silently wrong config.
 - [comms.nix](modules/packages/gui/comms.nix) — discord, telegram, element, kdeconnect
 - [design.nix](modules/packages/gui/design.nix) — prusa-slicer, freecad
 - [tui.nix](modules/packages/gui/tui.nix) — spotatui, tg, iamb (unstable)
-- [nomachine.nix](modules/packages/gui/nomachine.nix) — pinned NoMachine client
+- [rustdesk.nix](modules/packages/gui/rustdesk.nix) — RustDesk remote desktop client
 - [podman-desktop.nix](modules/packages/gui/podman-desktop.nix) — Podman Desktop
 
 **modules/packages/gaming/**
@@ -765,7 +765,7 @@ sudo nixos-rebuild switch --flake .#sithy-one
    `lib.mkDefault`, so a plain assignment overrides them without `lib.mkForce`:
    ```nix
    mySystem.services.ollama.enable = true;
-   mySystem.packages.gui.nomachine = false;
+   mySystem.packages.gui.rustdesk = false;
    ```
 
 6. **Test without building**:
@@ -1282,7 +1282,7 @@ the account name.
 ### User packages
 
 `packages.base.{core,cliTools,devTools,hermesCli,opencode}`, `packages.network.{base,wireless,bluetooth}`,
-`packages.gui.{base,multimedia,office,comms,design,tui,nomachine,podmanDesktop,solaar,headsetcontrol}`,
+`packages.gui.{base,multimedia,office,comms,design,tui,rustdesk,podmanDesktop,solaar,headsetcontrol}`,
 `packages.gaming.steam`, `packages.development.godot` — mapped in
 `users/sithy/home.nix`.
 
