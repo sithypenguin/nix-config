@@ -20,7 +20,7 @@
     networking.tailscale = lib.mkDefault true;
     services.printing = lib.mkDefault true;
 
-    packages.gui.nomachine = lib.mkDefault true;
+    packages.gui.rustdesk = lib.mkDefault true;
     packages.gui.podmanDesktop = lib.mkDefault true;
   };
 }

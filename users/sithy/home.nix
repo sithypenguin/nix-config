@@ -30,7 +30,7 @@ let
       comms = import ../../modules/packages/gui/comms.nix;
       design = import ../../modules/packages/gui/design.nix;
       tui = import ../../modules/packages/gui/tui.nix;
-      nomachine = import ../../modules/packages/gui/nomachine.nix;
+      rustdesk = import ../../modules/packages/gui/rustdesk.nix;
       podmanDesktop = import ../../modules/packages/gui/podman-desktop.nix;
       solaar = import ../../modules/packages/gui/solaar.nix;
       headsetcontrol = import ../../modules/packages/gui/headsetcontrol.nix;
@@ -60,7 +60,7 @@ let
     ++ (lib.optionals mySystem.packages.gui.comms [ profiles.gui.comms ])
     ++ (lib.optionals mySystem.packages.gui.design [ profiles.gui.design ])
     ++ (lib.optionals mySystem.packages.gui.tui [ profiles.gui.tui ])
-    ++ (lib.optionals mySystem.packages.gui.nomachine [ profiles.gui.nomachine ])
+    ++ (lib.optionals mySystem.packages.gui.rustdesk [ profiles.gui.rustdesk ])
     ++ (lib.optionals mySystem.packages.gui.podmanDesktop [ profiles.gui.podmanDesktop ])
     ++ (lib.optionals mySystem.packages.gui.solaar [ profiles.gui.solaar ])
     ++ (lib.optionals mySystem.packages.gui.headsetcontrol [ profiles.gui.headsetcontrol ])

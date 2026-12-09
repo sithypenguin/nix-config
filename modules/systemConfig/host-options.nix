@@ -132,7 +132,7 @@
         comms = mkEnableOption "communication apps (discord, telegram)";
         design = mkEnableOption "design software (prusa-slicer)";
         tui = mkEnableOption "terminal UI apps (ncspot)";
-        nomachine = mkEnableOption "NoMachine client package";
+        rustdesk = mkEnableOption "RustDesk remote desktop client";
         podmanDesktop = mkEnableOption "Podman Desktop GUI client";
         solaar = mkEnableOption "Solaar Logitech receiver and device manager";
         headsetcontrol = mkEnableOption "headsetcontrol USB headset CLI (sidetone, battery, LED)";
