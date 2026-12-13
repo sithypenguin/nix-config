@@ -1324,8 +1324,15 @@ host's profile or `default.nix`.
 - forwards `mySystem.services.ollama.port`
 - picks `ollama-rocm` on AMD, `ollama-cuda` on NVIDIA, `ollama` otherwise
 - binds to `127.0.0.1` with the firewall closed
-- sets `OLLAMA_CONTEXT_LENGTH=32768` with flash attention and a `q8_0` KV cache,
+- sets `OLLAMA_CONTEXT_LENGTH=65536` with flash attention and a `q8_0` KV cache,
   leaving VRAM headroom for the compositor and for vision models' projectors
+  (measured on the 24 GB card: qwen3.8:27b with its projector projects 19075 MiB
+  and leaves 5272 MiB free at 64K). This env var is the binding value for the
+  OpenAI-compatible `/v1` endpoint: Ollama 0.40.17 ignores `options.num_ctx`
+  there (verified — a `/v1/chat/completions` request asking for 65536 still
+  loads `n_ctx_slot = 32768`), and only the native `/api/chat` honours it. So
+  the server default and the Hermes profiles' `model.context_length` must be
+  raised together; a client pin alone cannot lift the window.
 
 Enable it on one host with a single line in that host's profile or `default.nix`:
 
