@@ -9,6 +9,8 @@
   mySystem = {
     # Integrated Radeon in the Raphael APU; no discrete GPU drivers needed.
     hardware.gpu = null;
+
+    packages.base.tio = true;
   };
 
   networking.hostName = "sithy-one";

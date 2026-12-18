@@ -13,6 +13,9 @@
     extraGroups = [
       "wheel"
     ]
-    ++ lib.optional config.mySystem.networking.networkmanager "networkmanager";
+    ++ lib.optional config.mySystem.networking.networkmanager "networkmanager"
+    # tio opens /dev/ttyUSB* and /dev/ttyACM*, which udev creates root:dialout
+    # mode 0660. Without this the binary runs and every open fails EACCES.
+    ++ lib.optional config.mySystem.packages.base.tio "dialout";
   };
 }

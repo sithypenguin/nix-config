@@ -18,6 +18,10 @@
     packages.gui.solaar = true;
     packages.gui.headsetcontrol = true;
 
+    # tio drives the USB serial adapter on this machine. The option exists on
+    # every host and defaults to off, so a future server costs one line.
+    packages.base.tio = true;
+
     # Podman is enabled for local container management via Podman Desktop.
     # services.podman.user defaults to mySystem.primaryUser, so it is not
     # repeated here.

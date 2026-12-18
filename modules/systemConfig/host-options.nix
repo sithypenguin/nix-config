@@ -117,6 +117,7 @@
         devTools = mkEnableOption "development tools (direnv, pkg-config, .NET SDK 10.0)";
         hermesCli = mkEnableOption "Hermes Agent CLI (from the upstream flake)";
         opencode = mkEnableOption "OpenCode terminal AI coding agent (from unstable)";
+        tio = mkEnableOption "tio serial console client (from unstable)";
       };
 
       network = {
