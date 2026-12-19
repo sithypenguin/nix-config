@@ -386,6 +386,7 @@ than a silently wrong config.
 - [hermes-cli.nix](modules/packages/base/hermes-cli.nix) — Hermes Agent CLI, from the upstream flake input
 - [opencode.nix](modules/packages/base/opencode.nix) — OpenCode terminal AI coding agent, from unstable
 - [tio.nix](modules/packages/base/tio.nix) — tio serial console client, from unstable
+- [lazyssh.nix](modules/packages/base/lazyssh.nix) — lazyssh terminal SSH manager (TUI over `~/.ssh/config`)
 
 **modules/packages/network/**
 - [base.nix](modules/packages/network/base.nix) — dnsutils, nettools, tailscale
@@ -1141,6 +1142,26 @@ sudo nix-env --list-generations --profile /nix/var/nix/profiles/system
 
 ---
 
+## openssl on every host
+
+`modules/systemConfig/sysConfig.nix` installs `pkgs.openssl` into
+`environment.systemPackages` unconditionally:
+
+```nix
+environment.systemPackages = [ pkgs.openssl ];
+```
+
+It is not option-gated because it is not a per-host choice — it is a system
+tool (certificate inspection, key derivation, `openssl s_client` against a
+switch's HTTPS UI) that any host may need, including a headless one.
+
+`modules/systemConfig/nix-ld.nix` also lists `openssl` in
+`programs.nix-ld.libraries`, and that is a *different* thing: it satisfies the
+dynamic loader for prebuilt binaries and puts no `openssl` executable on
+`PATH`. Before this line, `command -v openssl` returned nothing on both hosts.
+
+---
+
 ## Directory Structure
 
 ```
@@ -1192,7 +1213,7 @@ nix-config/
 │   │   ├── nix-ld.nix           # Dynamic linker shim
 │   │   ├── ollama.nix           # Ollama service
 │   │   ├── openssh.nix          # OpenSSH server
-│   │   ├── sysConfig.nix        # Bootloader, locale, timezone, printing, GC
+│   │   ├── sysConfig.nix        # Bootloader, locale, timezone, openssl, printing, GC
 │   │   ├── tailscale.nix        # Tailscale service
 │   │   └── zsh.nix              # Default shell
 │   │
@@ -1282,10 +1303,29 @@ the account name.
 
 ### User packages
 
-`packages.base.{core,cliTools,devTools,hermesCli,opencode,tio}`, `packages.network.{base,wireless,bluetooth}`,
+`packages.base.{core,cliTools,devTools,hermesCli,opencode,tio,lazyssh}`, `packages.network.{base,wireless,bluetooth}`,
 `packages.gui.{base,multimedia,office,comms,design,tui,rustdesk,podmanDesktop,solaar,headsetcontrol}`,
 `packages.gaming.steam`, `packages.development.godot` — mapped in
 `users/sithy/home.nix`.
+
+### lazyssh
+
+`mySystem.packages.base.lazyssh` installs [lazyssh](https://github.com/Adembc/lazyssh),
+a terminal SSH manager that reads `~/.ssh/config` and gives you a picker instead
+of retyping hostnames. It needs no display, so it lives in `packages/base/`
+where a headless host can have it too.
+
+It is enabled per host, not by default: `base.nix` sets no `mkDefault` for it, so
+a host opts in with one line —
+
+```nix
+mySystem.packages.base.lazyssh = true;
+```
+
+Both `nixpkgs` and `nixpkgs-unstable` currently carry lazyssh 0.3.0, so the
+module takes it from the pinned stable set and needs no `pkgs-unstable`
+argument. If upstream pulls ahead in unstable, switching the module's argument
+is the only change.
 
 ### Hermes Agent CLI
 
