@@ -17,6 +17,7 @@ let
       hermesCli = import ../../modules/packages/base/hermes-cli.nix;
       opencode = import ../../modules/packages/base/opencode.nix;
       tio = import ../../modules/packages/base/tio.nix;
+      lazyssh = import ../../modules/packages/base/lazyssh.nix;
       # Fonts are system-wide; managed under modules/systemConfig/fonts.nix
     };
     network = {
@@ -53,6 +54,7 @@ let
     ++ (lib.optionals mySystem.packages.base.hermesCli [ profiles.base.hermesCli ])
     ++ (lib.optionals mySystem.packages.base.opencode [ profiles.base.opencode ])
     ++ (lib.optionals mySystem.packages.base.tio [ profiles.base.tio ])
+    ++ (lib.optionals mySystem.packages.base.lazyssh [ profiles.base.lazyssh ])
     ++ (lib.optionals mySystem.packages.network.base [ profiles.network.base ])
     ++ (lib.optionals mySystem.packages.network.wireless [ profiles.network.wireless ])
     ++ (lib.optionals mySystem.packages.network.bluetooth [ profiles.network.bluetooth ])

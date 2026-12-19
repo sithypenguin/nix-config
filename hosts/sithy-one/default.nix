@@ -11,6 +11,7 @@
     hardware.gpu = null;
 
     packages.base.tio = true;
+    packages.base.lazyssh = true;
   };
 
   networking.hostName = "sithy-one";
