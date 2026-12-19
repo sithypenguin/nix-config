@@ -46,6 +46,13 @@
   # copies of the same files.
   nix.settings.auto-optimise-store = true;
 
+  # openssl on every host, unconditionally: it is a system-level tool (cert
+  # inspection, key derivation, `openssl s_client` against a switch's HTTPS UI),
+  # not a per-host choice. nix-ld also lists it as a runtime library, but that
+  # only satisfies dynamically linked binaries — it puts no `openssl` binary on
+  # PATH, which is why the CLI is installed here.
+  environment.systemPackages = [ pkgs.openssl ];
+
   # Printing support for network and USB printers.
   # Gated on mySystem.services.printing: a headless server should not run CUPS
   # or open mDNS ports just because it shares this module.
