@@ -8,9 +8,16 @@
 }:
 
 {
-  # Bootloader configuration
-  boot.loader.systemd-boot.enable = true; # Use systemd-boot as the bootloader
-  boot.loader.efi.canTouchEfiVariables = true; # Allow modification of EFI variables
+  # Bootloader configuration.
+  #
+  # Gated on extlinux being off: an SD-image host (aarch64 boards) selects
+  # boot.loader.generic-extlinux-compatible, and both loaders define
+  # system.build.installBootLoader, which is a unique option. Enabling both
+  # fails evaluation with "defined multiple times while it's expected to be
+  # unique". EFI variable writes are meaningless on a board with no EFI, so
+  # they follow the same gate.
+  boot.loader.systemd-boot.enable = !config.boot.loader.generic-extlinux-compatible.enable;
+  boot.loader.efi.canTouchEfiVariables = !config.boot.loader.generic-extlinux-compatible.enable;
 
   # Nix package manager settings
   nix.settings.experimental-features = [
