@@ -63,6 +63,7 @@
       nixpkgs-unstable,
       home-manager,
       nixos-hardware,
+      nixos-raspberrypi,
       hermes-agent,
       ...
     }:
@@ -145,7 +146,10 @@
 
           # Pass extra arguments to all NixOS modules
           specialArgs = {
-            inherit inputs pkgs-unstable;
+            # nixos-raspberrypi is passed by name, not only through `inputs`:
+            # its board and sd-image modules take it as a module argument, and
+            # reading it out of `inputs` inside `imports` is infinite recursion.
+            inherit inputs pkgs-unstable nixos-raspberrypi;
           };
         };
     in
