@@ -149,6 +149,16 @@
           hostname = "sithy-top";
           profile = "desktop";
         };
+        nix-pi-dev = mkHost {
+          hostname = "nix-pi-dev";
+          profile = "server";
+          system = "aarch64-linux";
+          extraModules = [
+            # Raspberry Pi 4 board profile: vendor linux-rpi kernel, DT filter,
+            # initrd modules, and the config.txt renderer.
+            nixos-hardware.nixosModules.raspberry-pi-4
+          ];
+        };
         # Add more hosts easily — one line per machine:
         # sithy-two = mkHost { hostname = "sithy-two"; profile = "desktop"; };
         # srv-a     = mkHost { hostname = "srv-a";     profile = "server"; };
