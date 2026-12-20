@@ -58,16 +58,22 @@
     # let...in block for local variables
     let
 
-      # System architecture - could be aarch64-linux for ARM
+      # The build machine. Hosts may declare their own `system`; this is only
+      # the default and the platform the flake's own outputs are keyed on.
       system = "x86_64-linux";
 
-      # Creates a package set from unstable nixpkgs with unfree packages allowed
-      pkgs-unstable = import nixpkgs-unstable {
-        inherit system;
-        config = {
-          allowUnfree = true;
+      # Creates a package set from unstable nixpkgs with unfree packages
+      # allowed. A function of the target system, not a single set: an
+      # aarch64 host cannot use an x86_64 package set, and mkHost passes this
+      # through specialArgs to every Home Manager module.
+      mkPkgsUnstable =
+        targetSystem:
+        import nixpkgs-unstable {
+          system = targetSystem;
+          config = {
+            allowUnfree = true;
+          };
         };
-      };
 
       # Helper function to create NixOS systems for different hosts.
       #
@@ -79,8 +85,15 @@
           hostname,
           profile,
           username ? "sithy",
+          # Target architecture. Threaded through so an aarch64 board does not
+          # require editing this shared block.
+          system ? "x86_64-linux",
           extraModules ? [ ],
         }:
+
+        let
+          pkgs-unstable = mkPkgsUnstable system;
+        in
 
         # nixpkgs.lib.nixosSystem is provided by NixOS
         nixpkgs.lib.nixosSystem {
