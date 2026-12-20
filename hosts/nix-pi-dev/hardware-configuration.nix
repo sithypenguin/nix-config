@@ -1,4 +1,4 @@
-{ lib, modulesPath, ... }:
+{ lib, nixos-raspberrypi, ... }:
 
 # nix-pi-dev — Raspberry Pi 4B.
 #
@@ -10,11 +10,16 @@
 
 {
   imports = [
-    (modulesPath + "/installer/sd-card/sd-image-aarch64.nix")
+    # nixos-raspberrypi's sd-image module: pairs the generic sd-image builder
+    # with boot.loader.raspberry-pi (U-Boot chainload, 1024 MiB firmware
+    # partition). nixpkgs' sd-image-aarch64 cannot be used here — it sets
+    # generic-extlinux-compatible directly and knows nothing about
+    # boot.loader.raspberry-pi.
+    nixos-raspberrypi.nixosModules.sd-image
   ];
 
-  # The vendor kernel from nixos-hardware/raspberry-pi/4 is the only option:
-  # nixpkgs 26.11 removed the linux-rpi series outright.
+  # The vendor kernel comes from nixos-raspberrypi's overlays; nixpkgs 26.11
+  # removed the linux-rpi series outright.
   hardware.enableRedistributableFirmware = lib.mkDefault true;
 
   # Target platform, in the same place the other hosts declare it. Without it
