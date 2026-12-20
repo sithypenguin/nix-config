@@ -6,3 +6,7 @@ obsolete/roles-laptop.nix
 obsolete/roles-server.nix
 obsolete/sys-util-packages.nix
 obsolete/tui-packages.nix
+
+# First-boot secrets for nix-pi-dev. The .example template is tracked; a
+# filled-in copy must never be.
+hosts/nix-pi-dev/nix-pi-secrets.env

@@ -176,6 +176,48 @@
         };
       };
 
+      # First-boot provisioning: the account password and the WiFi PSK are read
+      # from a file on the firmware partition, applied once, then shredded. They
+      # never enter this repo, the Nix store, or the image.
+      firstBootProvision = {
+        enable = mkEnableOption "first-boot provisioning from a secrets file on the firmware partition";
+
+        user = mkOption {
+          type = types.str;
+          default = config.mySystem.primaryUser;
+          defaultText = lib.literalExpression "config.mySystem.primaryUser";
+          description = "Account whose password is set from the secrets file.";
+        };
+
+        secretsFile = mkOption {
+          type = types.str;
+          default = "/boot/firmware/nix-pi-secrets.env";
+          description = ''
+            Path to the secrets file, read once on first boot. Expected keys:
+            NIX_PI_USER_PASSWORD, NIX_PI_WIFI_SSID, NIX_PI_WIFI_PSK. Missing
+            keys are skipped, so a key-only deployment needs no file at all.
+          '';
+        };
+
+        firmwareDevice = mkOption {
+          type = types.str;
+          default = "/dev/disk/by-label/FIRMWARE";
+          description = "Device holding the firmware partition, mounted for provisioning.";
+        };
+
+        mountPoint = mkOption {
+          type = types.str;
+          default = "/boot/firmware";
+          description = "Where the firmware partition is mounted for provisioning.";
+        };
+
+        stampFile = mkOption {
+          type = types.str;
+          default = "/var/lib/nix-pi-provisioned";
+          description = "Marker written after a successful run; its presence skips provisioning.";
+        };
+      };
+
       podman = {
         enable = mkEnableOption "Podman container engine";
         rootless = mkOption {
