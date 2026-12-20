@@ -154,6 +154,19 @@
       printing = mkEnableOption "CUPS printing and mDNS printer discovery";
       openssh = mkEnableOption "OpenSSH server";
 
+      # Key-only auth is the default. A host that is not yet reachable by key
+      # (a fresh board with no console) needs password auth temporarily; this
+      # keeps that a per-host decision instead of an edit to the shared module.
+      opensshPasswordAuthentication = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Allow password authentication to the OpenSSH server. Defaults to
+          false: the shared module sets PasswordAuthentication=no, and this
+          option is the only supported way to relax it for one host.
+        '';
+      };
+
       ollama = {
         enable = mkEnableOption "Ollama LLM service";
         port = mkOption {
