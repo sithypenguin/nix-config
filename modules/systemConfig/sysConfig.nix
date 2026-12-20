@@ -8,16 +8,9 @@
 }:
 
 {
-  # Bootloader configuration.
-  #
-  # Gated on extlinux being off: an SD-image host (aarch64 boards) selects
-  # boot.loader.generic-extlinux-compatible, and both loaders define
-  # system.build.installBootLoader, which is a unique option. Enabling both
-  # fails evaluation with "defined multiple times while it's expected to be
-  # unique". EFI variable writes are meaningless on a board with no EFI, so
-  # they follow the same gate.
-  boot.loader.systemd-boot.enable = !config.boot.loader.generic-extlinux-compatible.enable;
-  boot.loader.efi.canTouchEfiVariables = !config.boot.loader.generic-extlinux-compatible.enable;
+  # Bootloader configuration
+  boot.loader.systemd-boot.enable = true; # Use systemd-boot as the bootloader
+  boot.loader.efi.canTouchEfiVariables = true; # Allow modification of EFI variables
 
   # Nix package manager settings
   nix.settings.experimental-features = [
@@ -52,23 +45,6 @@
   # Hard-link identical store paths, so repeated builds stop multiplying
   # copies of the same files.
   nix.settings.auto-optimise-store = true;
-
-  # nixos-raspberrypi publishes the rpi4 vendor kernel to a public binary
-  # cache. Without it the kernel has to compile under qemu-user, which is hours
-  # of wall clock for one SD image.
-  #
-  # trusted-users is part of the same change, not an unrelated convenience:
-  # `substituters` and `trusted-public-keys` are restricted settings, so a
-  # non-root user's build silently ignores the cache with
-  # "ignoring untrusted substituter ... you are not a trusted user" and falls
-  # back to compiling. @wheel is the smallest group that covers the interactive
-  # account on every host here.
-  nix.settings = {
-    substituters = [ "https://nixos-raspberrypi.cachix.org" ];
-    trusted-substituters = [ "https://nixos-raspberrypi.cachix.org" ];
-    trusted-public-keys = [ "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI=" ];
-    trusted-users = [ "@wheel" ];
-  };
 
   # openssl on every host, unconditionally: it is a system-level tool (cert
   # inspection, key derivation, `openssl s_client` against a switch's HTTPS UI),

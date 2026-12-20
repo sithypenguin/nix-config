@@ -13,30 +13,6 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # nvmd/nixos-raspberrypi: supplies a vendor rpi4 kernel that IS on a public
-    # binary cache. nixos-hardware's kernel is built from our own nixpkgs pin,
-    # which no cache holds, so it has to compile under qemu-user — hours of
-    # wall clock for one image.
-    #
-    # Deliberately NOT `inputs.nixpkgs.follows = "nixpkgs"`: the cache is keyed
-    # on this input's own nixpkgs pin. Sharing our pin changes the derivation
-    # hash and misses the cache entirely.
-    nixos-raspberrypi = {
-      url = "github:nvmd/nixos-raspberrypi";
-    };
-
-    # Raspberry Pi 4 support. nixpkgs 26.11 removed the linux-rpi kernel
-    # series ("linux-rpi series has been removed, please change to use
-    # nixos-hardware") and declares no hardware.raspberry-pi option namespace
-    # at all, so a Pi host cannot evaluate without this input.
-    #
-    # `follows` is correct here: nixos-hardware is a module set, not a build
-    # dependency, so sharing our nixpkgs pin avoids a second instance.
-    nixos-hardware = {
-      url = "github:NixOS/nixos-hardware";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Pinned to the nixpkgs revision in hermes-agent's own flake.lock.
     # Do NOT add `inputs.nixpkgs.follows = "nixpkgs"`: upstream's
     # `patchelfFixed` overrideAttrs applies a six-hunk patch to patchelf
@@ -62,8 +38,6 @@
       nixpkgs,
       nixpkgs-unstable,
       home-manager,
-      nixos-hardware,
-      nixos-raspberrypi,
       hermes-agent,
       ...
     }:
@@ -71,22 +45,16 @@
     # let...in block for local variables
     let
 
-      # The build machine. Hosts may declare their own `system`; this is only
-      # the default and the platform the flake's own outputs are keyed on.
+      # System architecture - could be aarch64-linux for ARM
       system = "x86_64-linux";
 
-      # Creates a package set from unstable nixpkgs with unfree packages
-      # allowed. A function of the target system, not a single set: an
-      # aarch64 host cannot use an x86_64 package set, and mkHost passes this
-      # through specialArgs to every Home Manager module.
-      mkPkgsUnstable =
-        targetSystem:
-        import nixpkgs-unstable {
-          system = targetSystem;
-          config = {
-            allowUnfree = true;
-          };
+      # Creates a package set from unstable nixpkgs with unfree packages allowed
+      pkgs-unstable = import nixpkgs-unstable {
+        inherit system;
+        config = {
+          allowUnfree = true;
         };
+      };
 
       # Helper function to create NixOS systems for different hosts.
       #
@@ -98,15 +66,8 @@
           hostname,
           profile,
           username ? "sithy",
-          # Target architecture. Threaded through so an aarch64 board does not
-          # require editing this shared block.
-          system ? "x86_64-linux",
           extraModules ? [ ],
         }:
-
-        let
-          pkgs-unstable = mkPkgsUnstable system;
-        in
 
         # nixpkgs.lib.nixosSystem is provided by NixOS
         nixpkgs.lib.nixosSystem {
@@ -146,10 +107,7 @@
 
           # Pass extra arguments to all NixOS modules
           specialArgs = {
-            # nixos-raspberrypi is passed by name, not only through `inputs`:
-            # its board and sd-image modules take it as a module argument, and
-            # reading it out of `inputs` inside `imports` is infinite recursion.
-            inherit inputs pkgs-unstable nixos-raspberrypi;
+            inherit inputs pkgs-unstable;
           };
         };
     in
@@ -164,35 +122,6 @@
         sithy-top = mkHost {
           hostname = "sithy-top";
           profile = "desktop";
-        };
-        nix-pi-dev = mkHost {
-          hostname = "nix-pi-dev";
-          profile = "server";
-          system = "aarch64-linux";
-          extraModules = [
-            # Raspberry Pi 4 board profile from nvmd/nixos-raspberrypi: vendor
-            # rpi4 kernel, config.txt renderer, firmware handling. Chosen over
-            # nixos-hardware because its kernel outputs are on a public binary
-            # cache, so the image does not have to compile under qemu-user.
-            nixos-raspberrypi.nixosModules.raspberry-pi-4.base
-
-            # The board profile sets boot.kernelPackages = pkgs.linuxPackages_rpi4,
-            # which only exists once these overlays are applied to the main
-            # package set. nixosModules.nixpkgs-rpi is not used: it exposes the
-            # same overlays under pkgs.rpi instead of merging them, so the board
-            # profile's reference still resolves to nixpkgs' removed linux_rpi4
-            # and throws "linux-rpi series has been removed".
-            ({ ... }: {
-              nixpkgs.overlays = [
-                nixos-raspberrypi.overlays.bootloader
-                nixos-raspberrypi.overlays.pkgs
-                nixos-raspberrypi.overlays.vendor-pkgs
-                nixos-raspberrypi.overlays.vendor-firmware
-                nixos-raspberrypi.overlays.vendor-kernel
-                nixos-raspberrypi.overlays.kernel-and-firmware
-              ];
-            })
-          ];
         };
         # Add more hosts easily — one line per machine:
         # sithy-two = mkHost { hostname = "sithy-two"; profile = "desktop"; };

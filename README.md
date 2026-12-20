@@ -6,7 +6,6 @@ A modular, reproducible NixOS setup for **multiple hosts** using Flakes + Home M
 |---|---|---|---|---|
 | `sithy-top` | Desktop | `desktop.nix` | Plasma 6 | AMD (RDNA3) |
 | `sithy-one` | Laptop | `laptop.nix` | Hyprland | integrated |
-| `nix-pi-dev` | Server | `server.nix` | none | Raspberry Pi 4 (VideoCore VI) |
 | *future* | Server | `server.nix` | none | any (`hardware.gpu`) |
 
 **For newcomers to NixOS/Flakes**: this repo is written to be read. It teaches how
@@ -140,8 +139,6 @@ home.file.".config/newtool/config".source = ../../dotfiles/hyprland/newtool/conf
 | `mySystem.environment` | `systemConfig/{display,audio,hyprland}.nix`, `hyprland/cachix.nix`, `home.nix` | SDDM plus the named desktop; `null` = headless |
 | `mySystem.services.printing` | `systemConfig/sysConfig.nix` | CUPS, ipp-usb, avahi with its firewall ports |
 | `mySystem.services.openssh` | `systemConfig/openssh.nix` | sshd, key-only, no root login |
-| `mySystem.services.opensshPasswordAuthentication` | `systemConfig/openssh.nix` | relaxes `PasswordAuthentication` for one host (default `false`) |
-| `mySystem.services.firstBootProvision` | `systemConfig/first-boot-provision.nix` | oneshot that applies the password and WiFi PSK from the firmware partition, then shreds the file |
 | `mySystem.development.nixLd` | `systemConfig/nix-ld.nix` | dynamic linker shim for prebuilt binaries |
 | `mySystem.gaming.steam` | `gaming/steam.nix` | `programs.steam.enable` (32-bit runtime, drivers) |
 | `mySystem.gaming.gamescope` | `gaming/gamescope.nix` | nested gaming compositor |
@@ -330,7 +327,7 @@ sudo nixos-rebuild switch --flake .#sithy-one
 | `graphical.nix` | `base.nix` | cursor, NetworkManager, gaming, godot, nix-ld, GUI/network packages | any host with a display |
 | `desktop.nix` | `graphical.nix` | Plasma 6, Tailscale, printing, RustDesk, Podman Desktop | `sithy-top` |
 | `laptop.nix` | `graphical.nix` | `laptop.enable`, Bluetooth, Hyprland, RustDesk off | `sithy-one` |
-| `server.nix` | `base.nix` | `environment = null`, SSH, NetworkManager, Podman rootless | any headless host, `nix-pi-dev` |
+| `server.nix` | `base.nix` | `environment = null`, SSH, NetworkManager, Podman rootless | any headless host |
 
 GPU vendor is not part of any profile. It is `mySystem.hardware.gpu`, set per host, so
 two desktops with different cards share `desktop.nix` and a headless compute box can
@@ -971,65 +968,6 @@ sudo nixos-rebuild switch --flake .#sithy-one
 
 ---
 
-### Task 8: Build the Raspberry Pi SD card image
-
-**Problem**: you want a bootable card for `nix-pi-dev` from this tree.
-
-**Solution**: the Pi is an aarch64 host built on an x86_64 machine, so two things
-have to be true first.
-
-1. `sithy-top` emulates aarch64 (`boot.binfmt.emulatedSystems` in
-   `hosts/sithy-top/default.nix`). Without it the image build stops with
-   `Required system: 'aarch64-linux' / Current system: 'x86_64-linux'`.
-2. The `nixos-raspberrypi` input is present. nixpkgs 26.11 removed the
-   `linux-rpi` kernel series and declares no `hardware.raspberry-pi` options at
-   all, so the board profile comes from
-   `nixos-raspberrypi.nixosModules.raspberry-pi-4.base`.
-
-   It is `nixos-raspberrypi` and not `nixos-hardware` because of the binary
-   cache: `nixos-hardware` builds its kernel from this repo's nixpkgs pin, which
-   no cache holds, so the image has to compile under qemu-user — hours of wall
-   clock. `nixos-raspberrypi` pins its own nixpkgs and publishes the matching
-   kernel to `nixos-raspberrypi.cachix.org`, which `sysConfig.nix` trusts.
-
-   Do not add `inputs.nixpkgs.follows = "nixpkgs"` to that input: the cache is
-   keyed on its own pin, so sharing ours changes the derivation hash and misses
-   the cache.
-
-```bash
-nix build .#nixosConfigurations.nix-pi-dev.config.system.build.sdImage
-```
-
-The image lands in `result/sd-image/*.img.zst`. Decompress and write it:
-
-```bash
-zstd -d result/sd-image/*.img.zst -o nix-pi-dev.img
-sudo dd if=nix-pi-dev.img of=/dev/sdX bs=4M status=progress conv=fsync
-```
-
-**Secrets are not in the image.** The account password and the WiFi PSK are read
-from the FAT firmware partition on first boot, applied, and shredded:
-
-```bash
-# after flashing, before first boot — any OS can mount this partition
-cp hosts/nix-pi-dev/nix-pi-secrets.env.example /mnt/nix-pi-secrets.env
-$EDITOR /mnt/nix-pi-secrets.env        # fill in the values
-sync && umount /mnt
-```
-
-`hosts/nix-pi-dev/nix-pi-secrets.env` is gitignored; only the `.example` template
-is tracked. Every key is optional — with no file at all the board still boots and
-accepts the `nix-pi-dev` SSH key, and `sudo` works through that key.
-
-The unit is `nix-pi-provision`, a oneshot that writes
-`/var/lib/nix-pi-provisioned` when it succeeds. To re-run it, delete that marker
-and reboot with a fresh secrets file on the partition.
-
-**Revert**: none needed — the image is a build artifact, and the host is one entry
-in `flake.nix`.
-
----
-
 ## Common Pitfalls & Debugging
 
 For a full error catalogue — `attribute 'X' missing`, infinite recursion,
@@ -1247,7 +1185,6 @@ nix-config/
 │       └── rofi/config.rasi
 │
 ├── hosts/
-│   ├── nix-pi-dev/              # Raspberry Pi 4B: default.nix, hardware, secrets template
 │   ├── sithy-one/               # default.nix + hardware-configuration.nix
 │   └── sithy-top/               # default.nix + hardware-configuration.nix
 │
@@ -1276,8 +1213,6 @@ nix-config/
 │   │   ├── nix-ld.nix           # Dynamic linker shim
 │   │   ├── ollama.nix           # Ollama service
 │   │   ├── openssh.nix          # OpenSSH server
-│   │   ├── first-boot-provision.nix  # Password + WiFi from the firmware partition
-│   │   ├── raspberry-pi-poe-hat.nix  # rpi-poe overlay (Pi host only)
 │   │   ├── sysConfig.nix        # Bootloader, locale, timezone, openssl, printing, GC
 │   │   ├── tailscale.nix        # Tailscale service
 │   │   └── zsh.nix              # Default shell

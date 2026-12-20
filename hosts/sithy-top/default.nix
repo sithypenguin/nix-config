@@ -30,10 +30,4 @@
   };
 
   networking.hostName = "sithy-top";
-
-  # aarch64 emulation, so this machine can build the nix-pi-dev SD image
-  # locally instead of needing an aarch64 builder. Registers a binfmt_misc
-  # handler and adds aarch64-linux to nix.settings.extra-platforms, which is
-  # what lets `nix build .#nixosConfigurations.nix-pi-dev...` run here.
-  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 }
