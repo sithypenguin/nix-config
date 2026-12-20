@@ -981,9 +981,20 @@ have to be true first.
 1. `sithy-top` emulates aarch64 (`boot.binfmt.emulatedSystems` in
    `hosts/sithy-top/default.nix`). Without it the image build stops with
    `Required system: 'aarch64-linux' / Current system: 'x86_64-linux'`.
-2. The `nixos-hardware` input is present. nixpkgs 26.11 removed the `linux-rpi`
-   kernel series and declares no `hardware.raspberry-pi` options at all, so the
-   board profile comes from `nixos-hardware.nixosModules.raspberry-pi-4`.
+2. The `nixos-raspberrypi` input is present. nixpkgs 26.11 removed the
+   `linux-rpi` kernel series and declares no `hardware.raspberry-pi` options at
+   all, so the board profile comes from
+   `nixos-raspberrypi.nixosModules.raspberry-pi-4.base`.
+
+   It is `nixos-raspberrypi` and not `nixos-hardware` because of the binary
+   cache: `nixos-hardware` builds its kernel from this repo's nixpkgs pin, which
+   no cache holds, so the image has to compile under qemu-user — hours of wall
+   clock. `nixos-raspberrypi` pins its own nixpkgs and publishes the matching
+   kernel to `nixos-raspberrypi.cachix.org`, which `sysConfig.nix` trusts.
+
+   Do not add `inputs.nixpkgs.follows = "nixpkgs"` to that input: the cache is
+   keyed on its own pin, so sharing ours changes the derivation hash and misses
+   the cache.
 
 ```bash
 nix build .#nixosConfigurations.nix-pi-dev.config.system.build.sdImage
