@@ -24,10 +24,11 @@
     services.firstBootProvision.enable = true;
   };
 
-  # Chainload U-Boot: the GPU firmware loads u-boot.bin, which then reads
-  # extlinux.conf from the root partition. Without this the firmware partition
-  # has no kernel= line and no u-boot.bin, so nothing boots.
-  hardware.raspberry-pi.firmware.uboot.enable = true;
+  # U-Boot chainload is already the default here: nixos-raspberrypi's
+  # raspberry-pi-4 profile sets boot.loader.raspberry-pi.bootloader = "uboot",
+  # which stages u-boot.bin and writes kernel=u-boot.bin into config.txt. The
+  # nixos-hardware option this host used to set does not exist in this module
+  # set at all.
 
   networking.hostName = "nix-pi-dev";
 
