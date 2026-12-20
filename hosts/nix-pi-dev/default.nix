@@ -30,6 +30,11 @@
     services.firstBootProvision.enable = true;
   };
 
+  # Chainload U-Boot: the GPU firmware loads u-boot.bin, which then reads
+  # extlinux.conf from the root partition. Without this the firmware partition
+  # has no kernel= line and no u-boot.bin, so nothing boots.
+  hardware.raspberry-pi.firmware.uboot.enable = true;
+
   networking.hostName = "nix-pi-dev";
 
   # eth0/wlan0 rather than end0/wlp1s0: the static addressing below names
