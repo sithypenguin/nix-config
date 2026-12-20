@@ -9,12 +9,6 @@
 {
   imports = [
     ./hardware-configuration.nix
-    # PoE HAT fan curve. Imported here rather than from modules/ because it
-    # defines hardware.raspberry-pi.configtxt, which only exists on a host that
-    # imports nixos-hardware's raspberry-pi profile. A shared module cannot
-    # gate on that: mkIf still registers the definition, and reading `config`
-    # or `options` inside `imports` is infinite recursion.
-    ../../modules/systemConfig/raspberry-pi-poe-hat.nix
     # Reads the password and WiFi PSK from the firmware partition on first boot.
     ../../modules/systemConfig/first-boot-provision.nix
   ];
