@@ -13,6 +13,18 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Raspberry Pi 4 support. nixpkgs 26.11 removed the linux-rpi kernel
+    # series ("linux-rpi series has been removed, please change to use
+    # nixos-hardware") and declares no hardware.raspberry-pi option namespace
+    # at all, so a Pi host cannot evaluate without this input.
+    #
+    # `follows` is correct here: nixos-hardware is a module set, not a build
+    # dependency, so sharing our nixpkgs pin avoids a second instance.
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Pinned to the nixpkgs revision in hermes-agent's own flake.lock.
     # Do NOT add `inputs.nixpkgs.follows = "nixpkgs"`: upstream's
     # `patchelfFixed` overrideAttrs applies a six-hunk patch to patchelf
@@ -38,6 +50,7 @@
       nixpkgs,
       nixpkgs-unstable,
       home-manager,
+      nixos-hardware,
       hermes-agent,
       ...
     }:
