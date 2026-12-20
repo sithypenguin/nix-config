@@ -170,9 +170,28 @@
           profile = "server";
           system = "aarch64-linux";
           extraModules = [
-            # Raspberry Pi 4 board profile: vendor linux-rpi kernel, DT filter,
-            # initrd modules, and the config.txt renderer.
-            nixos-hardware.nixosModules.raspberry-pi-4
+            # Raspberry Pi 4 board profile from nvmd/nixos-raspberrypi: vendor
+            # rpi4 kernel, config.txt renderer, firmware handling. Chosen over
+            # nixos-hardware because its kernel outputs are on a public binary
+            # cache, so the image does not have to compile under qemu-user.
+            nixos-raspberrypi.nixosModules.raspberry-pi-4.base
+
+            # The board profile sets boot.kernelPackages = pkgs.linuxPackages_rpi4,
+            # which only exists once these overlays are applied to the main
+            # package set. nixosModules.nixpkgs-rpi is not used: it exposes the
+            # same overlays under pkgs.rpi instead of merging them, so the board
+            # profile's reference still resolves to nixpkgs' removed linux_rpi4
+            # and throws "linux-rpi series has been removed".
+            ({ ... }: {
+              nixpkgs.overlays = [
+                nixos-raspberrypi.overlays.bootloader
+                nixos-raspberrypi.overlays.pkgs
+                nixos-raspberrypi.overlays.vendor-pkgs
+                nixos-raspberrypi.overlays.vendor-firmware
+                nixos-raspberrypi.overlays.vendor-kernel
+                nixos-raspberrypi.overlays.kernel-and-firmware
+              ];
+            })
           ];
         };
         # Add more hosts easily — one line per machine:
