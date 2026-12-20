@@ -53,6 +53,23 @@
   # copies of the same files.
   nix.settings.auto-optimise-store = true;
 
+  # nixos-raspberrypi publishes the rpi4 vendor kernel to a public binary
+  # cache. Without it the kernel has to compile under qemu-user, which is hours
+  # of wall clock for one SD image.
+  #
+  # trusted-users is part of the same change, not an unrelated convenience:
+  # `substituters` and `trusted-public-keys` are restricted settings, so a
+  # non-root user's build silently ignores the cache with
+  # "ignoring untrusted substituter ... you are not a trusted user" and falls
+  # back to compiling. @wheel is the smallest group that covers the interactive
+  # account on every host here.
+  nix.settings = {
+    substituters = [ "https://nixos-raspberrypi.cachix.org" ];
+    trusted-substituters = [ "https://nixos-raspberrypi.cachix.org" ];
+    trusted-public-keys = [ "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI=" ];
+    trusted-users = [ "@wheel" ];
+  };
+
   # openssl on every host, unconditionally: it is a system-level tool (cert
   # inspection, key derivation, `openssl s_client` against a switch's HTTPS UI),
   # not a per-host choice. nix-ld also lists it as a runtime library, but that
