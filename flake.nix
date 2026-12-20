@@ -13,6 +13,18 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # nvmd/nixos-raspberrypi: supplies a vendor rpi4 kernel that IS on a public
+    # binary cache. nixos-hardware's kernel is built from our own nixpkgs pin,
+    # which no cache holds, so it has to compile under qemu-user — hours of
+    # wall clock for one image.
+    #
+    # Deliberately NOT `inputs.nixpkgs.follows = "nixpkgs"`: the cache is keyed
+    # on this input's own nixpkgs pin. Sharing our pin changes the derivation
+    # hash and misses the cache entirely.
+    nixos-raspberrypi = {
+      url = "github:nvmd/nixos-raspberrypi";
+    };
+
     # Raspberry Pi 4 support. nixpkgs 26.11 removed the linux-rpi kernel
     # series ("linux-rpi series has been removed, please change to use
     # nixos-hardware") and declares no hardware.raspberry-pi option namespace
